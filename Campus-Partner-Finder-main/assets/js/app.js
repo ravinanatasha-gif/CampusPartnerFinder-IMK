@@ -339,6 +339,8 @@
     if (!header) return;
 
     var brandHref = user ? homeFor(user) : 'index.html';
+      var name = user ? escapeHtml(user.displayName) : '';
+    var accountName = '<span class="nav-account-name" title="' + name + '">' + name + '</span>';
     var left = '';
     var right = '';
 

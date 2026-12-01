@@ -41,7 +41,7 @@ App.init(function () {
     // Halaman ini khusus mahasiswa; akun admin diarahkan ke admin-login.html (sitemap 7.1–7.2).
     Api.login({ email: email.value.trim(), password: password.value, role: 'mahasiswa' })
       .then(function (user) {
-        App.flash('Anda masuk sebagai ' + user.label + '.');
+        App.flash('Anda masuk sebagai ' + user.displayName + '.');
         window.location.href = App.homeFor(user);
       })
       .catch(function (err) {
@@ -79,7 +79,7 @@ App.init(function () {
     App.busy(btn, true, 'Mendaftar...');
     Api.register({ email: email.value.trim(), password: password.value, nama: nama })
       .then(function () {
-        App.flash('Akun terdaftar. Lengkapi profil anonim Anda.');
+        App.flash('Akun terdaftar. Lengkapi profil Anda.');
         window.location.href = 'profile.html';
       })
       .catch(function (err) {

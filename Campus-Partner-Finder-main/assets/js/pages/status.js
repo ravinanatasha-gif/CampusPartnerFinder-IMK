@@ -25,7 +25,7 @@ App.init(function () {
   var VIEWS = {
     'Belum Lengkap': {
       title: 'Profil belum lengkap',
-      text: 'Isi profil anonim dan unggah foto KTM. Setelah itu admin bisa memverifikasi akun Anda.',
+      text: 'Lengkapi profil dan unggah foto KTM agar admin bisa memverifikasi akun Anda.',
       action: '<a class="btn btn-primary" href="profile.html">Lengkapi profil</a>'
     },
     'Menunggu': {
@@ -79,7 +79,7 @@ App.init(function () {
         '<div class="col-12 col-md-6">' +
         '<h2 class="section-title mb-3">Data pengajuan</h2>' +
         '<dl class="facts">' +
-        '<div><dt>Nama anonim</dt><dd>' + App.escape(data.account.label) + '</dd></div>' +
+        '<div><dt>Nama akun</dt><dd class="text-break-anywhere">' + App.escape(data.account.displayName) + '</dd></div>' +
         '<div><dt>Berkas KTM</dt><dd>' + App.escape(data.ktmFilename || 'Belum ada') + '</dd></div>' +
         '<div><dt>Dikirim</dt><dd>' + App.escape(App.formatDate(data.submittedAt)) + '</dd></div>' +
         '</dl></div></div>';
