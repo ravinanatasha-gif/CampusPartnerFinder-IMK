@@ -65,11 +65,19 @@ App.init(function () {
     App.clearError('register-alert');
     var email = document.getElementById('reg-email');
     var password = document.getElementById('reg-password');
-    if (!validate(regForm, email, password, true)) return;
+    var name = document.getElementById('reg-name');
+    var valid = validate(regForm, email, password, true);
+    var nama = name.value.trim();
+    if (nama.length < 2 || nama.length > 70) {
+      App.fieldError(name, 'Nama harus berisi 2–70 karakter.');
+      App.focusFirstInvalid(regForm);
+      return;
+    }
+    if (!valid) return;
 
     var btn = regForm.querySelector('button[type="submit"]');
     App.busy(btn, true, 'Mendaftar...');
-    Api.register({ email: email.value.trim(), password: password.value })
+    Api.register({ email: email.value.trim(), password: password.value, nama: nama })
       .then(function () {
         App.flash('Akun terdaftar. Lengkapi profil anonim Anda.');
         window.location.href = 'profile.html';

@@ -11,7 +11,7 @@
 (function (global) {
   'use strict';
 
-  var DB_KEY = 'cpf_db_v3'; // v3: data awal papan kampanye (3 catatan beda ukuran)
+  var DB_KEY = 'cpf_db_v3';
   var SESSION_KEY = 'cpf_session_v1';
   var LATENCY = 150;
 
@@ -45,6 +45,18 @@
 
   // Kategori bersifat multi-pilih: profil menyimpan array berisi satu atau lebih nilai ini.
   var KATEGORI = Object.freeze(['Interview', 'Project', 'Lomba', 'Study Bersama']);
+  var KATEGORI_KAMPANYE = Object.freeze(['Lomba', 'Project', 'Belajar', 'Diskusi', 'Tugas', 'Interview']);
+  var KETERSEDIAAN = Object.freeze(['Hari kerja', 'Akhir pekan', 'Fleksibel']);
+  var MODE = Object.freeze(['Online', 'Offline', 'Hybrid']);
+  var DEMO_NAMES = Object.freeze({ u_andi: 'Andi', u_citra: 'Citra', u_eko: 'Eko', u_dewi: 'Dewi' });
+  var DEMO_CAMPAIGNS = Object.freeze({
+    c_1: { judul: 'Narasumber data dan AI untuk IMK', kategori: 'Interview', skill: ['Data', 'AI'], hari: 3,
+      ketersediaan: 'Hari kerja', jam: '13:00', mode: 'Online' },
+    c_2: { judul: 'Cari anggota tim lomba business plan', kategori: 'Lomba', skill: ['Pitch deck', 'Public speaking'], hari: 6,
+      ketersediaan: 'Akhir pekan', jam: '10:00', mode: 'Offline', lokasi: 'Gedung FEB UB' },
+    c_3: { judul: 'Belajar Kalkulus 2 bersama', kategori: 'Belajar', skill: ['Kalkulus 2'], hari: 4,
+      ketersediaan: 'Hari kerja', jam: '16:00', mode: 'Offline', lokasi: 'Perpustakaan UB' }
+  });
 
   var GENDER = Object.freeze(['Laki-laki', 'Perempuan']);
 
@@ -61,6 +73,16 @@
 
   function now() {
     return new Date().toISOString();
+  }
+
+  function dateWIB(date) {
+    return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(date || new Date());
+  }
+
+  function nextDate(weekday, after) {
+    var today = new Date(dateWIB(new Date(after)) + 'T00:00:00Z');
+    today.setUTCDate(today.getUTCDate() + ((weekday - today.getUTCDay() + 7) % 7 || 7));
+    return today.toISOString().slice(0, 10);
   }
 
   function uid(prefix) {
@@ -249,12 +271,14 @@
 
   // Ringkasan akun untuk sesi (tanpa password).
   function sessionView(user) {
+    var fallbackName = user.email.split('@')[0].replace(/[._-]+/g, ' ');
     return {
       id: user.id,
       role: user.role,
       email: user.email,
       anonId: user.anonId,
       label: user.role === 'admin' ? 'Admin' : anonLabel(user),
+      displayName: user.role === 'admin' ? 'Admin' : user.nama || DEMO_NAMES[user.id] || fallbackName,
       status: user.status,
       profileComplete: !!user.profile
     };
@@ -279,16 +303,81 @@
 
   function campaignView(db, c) {
     var owner = findUser(db, c.ownerId);
+    // Tambahkan detail contoh juga pada akun yang sudah menyimpan data demo versi lama.
+    var demo = DEMO_CAMPAIGNS[c.id] || {};
+    var fields = Object.assign({}, demo, c);
     return {
       id: c.id,
       ownerId: c.ownerId,
       ownerLabel: anonLabel(owner),
       ownerFakultas: owner && owner.profile ? owner.profile.fakultas : '',
+      judul: fields.judul || '',
+      kategori: fields.kategori || '',
+      skill: fields.skill || [],
+      ketersediaan: fields.ketersediaan || '',
+      tanggal: fields.tanggal || (demo.hari && c.createdAt ? nextDate(demo.hari, c.createdAt) : ''),
+      jam: fields.jam || '',
+      mode: fields.mode || '',
+      lokasi: fields.lokasi || '',
+      tenggat: c.tenggat || '',
       deskripsi: c.deskripsi,
       benefit: c.benefit,
       status: c.status,
       createdAt: c.createdAt
     };
+  }
+
+  function validateCampaign(data) {
+    var values = {};
+    var errors = {};
+    ['judul', 'kategori', 'deskripsi', 'ketersediaan', 'tanggal', 'jam', 'mode', 'lokasi', 'tenggat', 'benefit'].forEach(function (key) {
+      values[key] = String(data[key] || '').trim();
+    });
+    values.skill = Array.from(new Set(String(data.skill || '').split(',').map(function (entry) {
+      return entry.trim();
+    }).filter(Boolean)));
+
+    function dateValid(value) {
+      if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return false;
+      var date = new Date(value + 'T00:00:00Z');
+      return !isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    }
+
+    if (values.judul.length < 10 || values.judul.length > 80) errors.judul = 'Judul harus berisi 10–80 karakter.';
+    if (!KATEGORI_KAMPANYE.includes(values.kategori)) errors.kategori = 'Pilih kategori aktivitas.';
+    if (!values.skill.length || values.skill.join(', ').length > 160) errors.skill = 'Tulis satu atau beberapa skill atau peran, maksimal 160 karakter.';
+    if (values.deskripsi.length < 20 || values.deskripsi.length > 600) errors.deskripsi = 'Deskripsi harus berisi 20–600 karakter.';
+    if (!KETERSEDIAAN.includes(values.ketersediaan)) errors.ketersediaan = 'Pilih ketersediaan umum.';
+    if (!dateValid(values.tanggal) || values.tanggal < dateWIB()) errors.tanggal = 'Pilih tanggal kegiatan mulai hari ini.';
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(values.jam)) errors.jam = 'Isi jam kegiatan dalam WIB.';
+    if (!MODE.includes(values.mode)) errors.mode = 'Pilih mode aktivitas.';
+    if (values.mode === 'Offline' || values.mode === 'Hybrid') {
+      if (!values.lokasi || values.lokasi.length > 140) errors.lokasi = 'Isi lokasi kegiatan, maksimal 140 karakter.';
+    } else {
+      values.lokasi = '';
+    }
+    if (values.tenggat && (!dateValid(values.tenggat) || values.tenggat < dateWIB())) errors.tenggat = 'Pilih tanggal tenggat mulai hari ini.';
+    if (values.benefit.length > 250) errors.benefit = 'Benefit maksimal 250 karakter.';
+    return { values: values, errors: errors };
+  }
+
+  function matchesKeyword(query, values) {
+    var text = values.join(' ').toLocaleLowerCase('id');
+    return String(query || '').trim().toLocaleLowerCase('id').split(/\s+/).every(function (word) {
+      return text.includes(word);
+    });
+  }
+
+  function filterCampaigns(campaigns, filter) {
+    return campaigns.filter(function (c) {
+      if (filter.scope === 'active' && c.status !== 'Aktif') return false;
+      if (filter.scope === 'mine' && !c.isOwner) return false;
+      if (filter.kategori && c.kategori !== filter.kategori) return false;
+      if (filter.fakultas && c.ownerFakultas !== filter.fakultas) return false;
+      if (filter.ketersediaan && c.ketersediaan !== filter.ketersediaan) return false;
+      if (filter.mode && c.mode !== filter.mode) return false;
+      return matchesKeyword(filter.q, [c.judul, c.kategori, c.deskripsi, c.skill.join(' '), c.mode, c.lokasi, c.tanggal, c.jam, c.ketersediaan]);
+    });
   }
 
   function notify(db, userId, text, link) {
@@ -310,7 +399,7 @@
     var title;
     if (k.type === 'campaign') {
       var c = db.campaigns.filter(function (x) { return x.id === k.refId; })[0];
-      title = c ? 'Kampanye: ' + c.deskripsi : 'Kampanye';
+      title = c ? 'Kampanye: ' + campaignTitle(c) : 'Kampanye';
     } else {
       title = 'Profil Anda';
     }
@@ -330,10 +419,14 @@
   function refTitle(db, type, refId) {
     if (type === 'campaign') {
       var c = db.campaigns.filter(function (x) { return x.id === refId; })[0];
-      return c ? c.deskripsi : 'Kampanye';
+      return c ? campaignTitle(c) : 'Kampanye';
     }
     var u = findUser(db, refId);
     return 'Profil ' + anonLabel(u);
+  }
+
+  function campaignTitle(c) {
+    return c.judul || (DEMO_CAMPAIGNS[c.id] || {}).judul || c.deskripsi;
   }
 
   function conversationSummary(db, conv, me) {
@@ -372,7 +465,13 @@
     // ----- Data referensi (dipakai halaman untuk mengisi form dan filter) ---
     FAKULTAS: FAKULTAS,
     KATEGORI: KATEGORI,
+    KATEGORI_KAMPANYE: KATEGORI_KAMPANYE,
+    KETERSEDIAAN: KETERSEDIAAN,
+    MODE: MODE,
     GENDER: GENDER,
+    dateWIB: dateWIB,
+    validateCampaign: validateCampaign,
+    filterCampaigns: filterCampaigns,
 
     // ----- Sesi dan akun ----------------------------------------------------
 
@@ -391,12 +490,14 @@
         var db = load();
         var email = String((data && data.email) || '').trim().toLowerCase();
         var password = (data && data.password) || '';
+        var nama = String((data && data.nama) || '').trim();
         validateCredentials(email, password);
+        if (data && data.nama !== undefined && (nama.length < 2 || nama.length > 70)) fail('Nama harus berisi 2–70 karakter.');
         if (db.users.some(function (u) { return u.email === email; })) {
           fail('Email ini sudah terdaftar. Pakai tab Masuk.');
         }
         var user = {
-          id: uid('u'), email: email, password: password, role: 'mahasiswa',
+          id: uid('u'), email: email, password: password, role: 'mahasiswa', nama: nama,
           anonId: randomAnonId(db), status: 'Belum Lengkap', profile: null,
           ktmFilename: null, diambil: false, createdAt: now(), submittedAt: null
         };
@@ -560,11 +661,21 @@
       return respond(function () {
         var db = load();
         var me = requireApproved(db);
-        var deskripsi = String((data && data.deskripsi) || '').trim();
-        var benefit = String((data && data.benefit) || '').trim();
-        if (!deskripsi || !benefit) fail('Isi deskripsi dan benefit kampanye.');
-        if (deskripsi.length < 20) fail('Deskripsi minimal 20 karakter. Tambahkan tujuan dan kriteria partner.');
-        var c = { id: uid('c'), ownerId: me.id, deskripsi: deskripsi, benefit: benefit, status: 'Aktif', createdAt: now() };
+        data = data || {};
+        var fields = ['judul', 'kategori', 'skill', 'ketersediaan', 'tanggal', 'jam', 'mode', 'lokasi', 'tenggat'];
+        var values;
+        if (fields.some(function (key) { return Object.hasOwn(data, key); })) {
+          var checked = validateCampaign(data);
+          var firstError = Object.values(checked.errors)[0];
+          if (firstError) fail(firstError);
+          values = checked.values;
+        } else {
+          // Bentuk lama tetap didukung oleh pemanggil yang hanya memasok deskripsi dan benefit.
+          values = { deskripsi: String(data.deskripsi || '').trim(), benefit: String(data.benefit || '').trim() };
+          if (!values.deskripsi || !values.benefit) fail('Isi deskripsi dan benefit kampanye.');
+          if (values.deskripsi.length < 20) fail('Deskripsi minimal 20 karakter. Tambahkan tujuan dan kriteria partner.');
+        }
+        var c = Object.assign({ id: uid('c'), ownerId: me.id, status: 'Aktif', createdAt: now() }, values);
         db.campaigns.push(c);
         save(db);
         var v = campaignView(db, c);
@@ -663,7 +774,7 @@
 
     // ----- Cari Partner -----------------------------------------------------
 
-    /** Filter: kategori ('Semua' = semua), fakultas ('Semua' = semua), gender ('Random' = semua). */
+    /** Filter kategori, fakultas, gender, dan kata kunci atas informasi profil publik. */
     searchProfiles: function (filter) {
       return respond(function () {
         var db = load();
@@ -682,7 +793,10 @@
             return true;
           })
           .sort(function (a, b) { return (a.diambil ? 1 : 0) - (b.diambil ? 1 : 0); })
-          .map(publicProfile);
+          .map(publicProfile)
+          .filter(function (p) {
+            return matchesKeyword(filter.q, [p.label, p.deskripsi, p.fakultas, p.prodi, p.angkatan, p.kategori.join(' ')]);
+          });
       });
     },
 

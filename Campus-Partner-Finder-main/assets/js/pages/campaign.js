@@ -123,7 +123,7 @@ App.init(function () {
       '<svg class="connector" aria-hidden="true" focusable="false"></svg>' +
       '<div class="row gy-5 gx-lg-5 align-items-start">' +
       '<div class="col-12 col-lg-7"><div class="pe-lg-4">' +
-      App.noteHTML(c, { variant: 'detail', id: 'detail-note' }) +
+      App.campaignCard(c, { variant: 'detail', id: 'detail-note' }) +
       '<p class="small-text muted mt-3">Dipasang ' + App.escape(App.formatDate(c.createdAt)) + '.</p>' +
       '</div></div>' +
       '<aside class="col-12 col-lg-5" aria-labelledby="side-title">' + side + '</aside>' +

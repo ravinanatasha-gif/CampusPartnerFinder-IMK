@@ -30,7 +30,7 @@ App.init(function () {
     return;
   }
 
-  // Kartu kecil catatan asal: kampanye (catatan miring) atau profil (kartu identitas).
+  // Kartu kecil sumber obrolan: kampanye atau profil.
   function renderSource(c) {
     var taken = c.deal || c.closed;
     var holder = document.getElementById('source-note');
@@ -39,7 +39,7 @@ App.init(function () {
       var st = App.noteStyle(owner, c.refTitle.length);
       holder.innerHTML =
         '<a class="note note--mini' + (st.tone !== 'white' ? ' note--' + st.tone : '') + (taken ? ' is-taken' : '') + '"' +
-        ' id="source-card" style="--tilt:' + st.tilt + 'deg" href="campaign.html?id=' + encodeURIComponent(c.refId) + '">' +
+        ' id="source-card" href="campaign.html?id=' + encodeURIComponent(c.refId) + '">' +
         (taken ? App.stampHTML(true) : '') +
         '<p class="note-text">Dari kampanye: ' + App.escape(c.refTitle) + '</p></a>';
     } else {

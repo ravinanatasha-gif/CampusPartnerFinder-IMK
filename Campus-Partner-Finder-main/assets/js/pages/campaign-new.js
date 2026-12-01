@@ -1,65 +1,65 @@
-// 4.2 Buat Kampanye: pratinjau memakai komponen catatan yang sama dengan papan,
-// sehingga warna, ukuran, dan kemiringannya persis seperti setelah terbit.
+// Pasang kampanye: validasi, tinjau informasi, lalu terbitkan.
 App.init(function (user) {
   var form = document.getElementById('campaign-form');
-  var deskripsi = document.getElementById('deskripsi');
-  var benefit = document.getElementById('benefit');
-  var preview = document.getElementById('preview');
-  var fakultas = '';
+  var locationField = document.getElementById('location-field');
+  var review = document.getElementById('review-campaign');
+  var publish = document.getElementById('publish-campaign');
+  var dialog = document.getElementById('campaign-preview');
+  var modal = bootstrap.Modal.getOrCreateInstance(dialog);
+  var draft;
+  var publishing = false;
 
-  function updatePreview() {
-    document.getElementById('deskripsi-count').textContent = deskripsi.value.trim().length;
-    preview.innerHTML = App.noteHTML({
-      id: 'pratinjau',
-      ownerLabel: user.label,
-      ownerFakultas: fakultas,
-      deskripsi: deskripsi.value.trim() || 'Deskripsi Anda muncul di sini.',
-      benefit: benefit.value.trim() || 'Benefit untuk partner',
-      status: 'Aktif',
-      isOwner: true
-    }, { headingTag: 'p' });
+  App.fillSelect(form.elements.kategori, Api.KATEGORI_KAMPANYE, 'Pilih kategori');
+  App.fillSelect(form.elements.ketersediaan, Api.KETERSEDIAAN, 'Pilih ketersediaan');
+  App.fillSelect(form.elements.mode, Api.MODE, 'Pilih mode');
+  form.elements.tanggal.min = Api.dateWIB();
+  form.elements.tenggat.min = Api.dateWIB();
+
+  function updateLocation() {
+    var mode = form.elements.mode.value;
+    var needsLocation = mode === 'Offline' || mode === 'Hybrid';
+    locationField.hidden = !needsLocation;
+    form.elements.lokasi.required = needsLocation;
   }
-  deskripsi.addEventListener('input', updatePreview);
-  benefit.addEventListener('input', updatePreview);
-  updatePreview();
 
-  Api.getMyProfile().then(function (data) {
-    fakultas = data.profile ? data.profile.fakultas : '';
-    updatePreview();
-  }).catch(function () { /* pratinjau tetap tampil tanpa fakultas */ });
+  form.elements.mode.addEventListener('change', updateLocation);
+  updateLocation();
+  dialog.addEventListener('hide.bs.modal', function (event) {
+    if (publishing) event.preventDefault();
+  });
+  dialog.addEventListener('hidden.bs.modal', function () { review.focus(); });
 
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (publishing) return;
     App.clearError('campaign-alert');
     App.clearFieldErrors(form);
-    var valid = true;
-    var d = deskripsi.value.trim();
-    if (!d) {
-      App.fieldError(deskripsi, 'Tulis apa yang Anda cari.');
-      valid = false;
-    } else if (d.length < 20) {
-      App.fieldError(deskripsi, 'Deskripsi minimal 20 karakter. Tambahkan tujuan dan kriteria partner (sekarang ' + d.length + ').');
-      valid = false;
-    }
-    if (!benefit.value.trim()) {
-      App.fieldError(benefit, 'Tulis benefit untuk partner, misalnya uang tunai atau camilan.');
-      valid = false;
-    }
-    if (!valid) {
+    var result = Api.validateCampaign(Object.fromEntries(new FormData(form)));
+    var errors = Object.keys(result.errors);
+    if (errors.length) {
+      errors.forEach(function (name) { App.fieldError(form.elements[name], result.errors[name]); });
       App.focusFirstInvalid(form);
       return;
     }
+    draft = result.values;
+    document.getElementById('preview').innerHTML = App.campaignCard(Object.assign({
+      ownerLabel: user.label, status: 'Aktif', isOwner: true
+    }, draft));
+    modal.show(review);
+  });
 
-    var btn = form.querySelector('button[type="submit"]');
-    App.busy(btn, true, 'Menerbitkan...');
-    Api.createCampaign({ deskripsi: d, benefit: benefit.value.trim() })
-      .then(function (c) {
-        App.flash('Kampanye terbit.');
-        window.location.href = 'campaign.html?id=' + encodeURIComponent(c.id);
-      })
-      .catch(function (err) {
-        App.busy(btn, false);
-        App.showError('campaign-alert', err.message);
-      });
+  publish.addEventListener('click', function () {
+    if (!draft || publishing) return;
+    publishing = true;
+    App.clearError('campaign-alert');
+    App.busy(publish, true, 'Menerbitkan...');
+    Api.createCampaign(draft).then(function (campaign) {
+      App.flash('Kampanye terbit.');
+      window.location.href = 'campaign.html?id=' + encodeURIComponent(campaign.id);
+    }).catch(function (err) {
+      publishing = false;
+      App.busy(publish, false);
+      App.showError('campaign-alert', err.message);
+    });
   });
 });
