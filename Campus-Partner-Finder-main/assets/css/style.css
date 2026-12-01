@@ -6,11 +6,7 @@
  * dirinya sendiri. Jarak antarbagian hanya diatur dengan utilitas (mb-*, gap-*)
  * di HTML agar padding/margin tidak saling membatalkan.
  *
- * Kontras (WCAG):
- *   Tinta #1C1B2E di Kertas #ECEBF3        14.5 : 1
- *   Putih di Sinyal tua #0B7566            5.6 : 1  (tombol utama)
- *   Putih di Stempel tua #C2301E           5.6 : 1  (tombol destruktif, teks error)
- *   Sinyal #0F8F7A / Stempel #E5412D       ≥ 3 : 1  (hanya grafis & teks besar)
+ * Palet utama menggunakan putih, biru tua, dan aksen emas dari logo UB.
  */
 
 /* ===================================================================== */
@@ -18,22 +14,25 @@
 /* ===================================================================== */
 :root {
   /* Palet */
-  --paper: #ECEBF3;          /* Kertas: latar */
-  --paper-deep: #E1DFEB;     /* papan di beranda, sedikit lebih gelap dari kertas */
-  --ink: #1C1B2E;            /* Tinta: teks utama */
-  --ink-muted: #4D4C63;      /* teks sekunder, 8.3:1 di putih */
-  --line: rgba(28, 27, 46, 0.16);
-  --line-strong: #7A7891;    /* batas input, 4.2:1 di putih */
+  --paper: #FFFFFF;
+  --paper-deep: #F2F6FD;
+  --ink: #15284A;
+  --ink-muted: #51617A;
+  --line: #DDE5F0;
+  --line-strong: #8A9BB6;
+  --ub-blue: #173769;
+  --ub-blue-dark: #10284F;
+  --ub-blue-soft: #EDF3FE;
   --stamp: #E5412D;          /* Stempel: Diambil */
   --stamp-ink: #C2301E;      /* Stempel untuk teks kecil */
   --signal: #0F8F7A;         /* Sinyal: Aktif, Connect */
-  --signal-ink: #0B7566;     /* Sinyal untuk tombol bertulisan putih */
-  --hl: #FFD23F;             /* Kuning highlighter */
+  --signal-ink: #0B7566;
+  --hl: #F7E9BE;
 
   /* Warna catatan (turunan palet) */
   --note-white: #FFFFFF;
   --note-yellow: #FFF3C4;
-  --note-mint: #D6F0E9;
+  --note-blue: #EDF3FE;
 
   /* Latar lembut untuk pesan */
   --wash-rose: #FBE3DF;
@@ -41,8 +40,8 @@
   --wash-yellow: #FFF6D6;
 
   /* Tipografi */
-  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Segoe UI", system-ui, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, sans-serif;
   --fs-xs: 0.875rem;    /* 14 */
   --fs-sm: 0.9375rem;   /* 15 */
   --fs-base: 1.0625rem; /* 17 */
@@ -54,7 +53,6 @@
 
   /* Gerak */
   --ease-pin: cubic-bezier(.2, .9, .25, 1.2);
-  --tilt-k: 1;           /* kemiringan catatan dikecilkan di layar sempit */
 
   /* Bootstrap memakai token ini untuk reboot & utilitas */
   --bs-body-font-family: var(--font-body);
@@ -66,17 +64,13 @@
   --bs-secondary-color: var(--ink-muted);
   --bs-border-color: var(--line);
   --bs-link-color: var(--ink);
-  --bs-link-color-rgb: 28, 27, 46;
+  --bs-link-color-rgb: 23, 55, 105;
   --bs-link-hover-color: var(--ink);
-  --bs-link-hover-color-rgb: 28, 27, 46;
-  --bs-primary: var(--signal-ink);
-  --bs-primary-rgb: 11, 117, 102;
+  --bs-link-hover-color-rgb: 16, 40, 79;
+  --bs-primary: var(--ub-blue);
+  --bs-primary-rgb: 23, 55, 105;
   --bs-border-radius: 8px;
   --bs-focus-ring-color: transparent;
-}
-
-@media (max-width: 575.98px) {
-  :root { --tilt-k: 0.55; }
 }
 
 /* ===================================================================== */
@@ -93,7 +87,6 @@ body {
   font-feature-settings: "kern" 1;
 }
 
-/* Catatan yang miring tidak boleh membuat halaman bergeser ke samping. */
 main { flex: 1 0 auto; overflow-x: clip; }
 
 /* Sembunyikan konten sampai penjaga akses selesai, supaya tidak berkedip. */
@@ -188,13 +181,25 @@ p { margin-bottom: 0; }
   font-family: var(--font-display);
   font-weight: 800;
   font-stretch: 80%;
-  font-size: var(--fs-md);
+  font-size: 1.0625rem;
+  line-height: 1.12;
   color: var(--ink);
   text-decoration: none;
   margin-right: 1.5rem;
 }
 .app-brand:hover { color: var(--ink); }
-.brand-mark { width: 30px; height: 30px; }
+.brand-mark {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  clip-path: polygon(50% 0, 59% 3%, 70% 10%, 82% 18%, 93% 28%, 100% 35%, 99% 48%, 95% 63%, 89% 76%, 82% 88%, 78% 94%, 67% 98%, 54% 100%, 43% 100%, 30% 98%, 20% 94%, 14% 86%, 7% 73%, 3% 60%, 0 48%, 0 36%, 7% 27%, 17% 18%, 27% 11%, 38% 5%);
+}
+.brand-mark img { position: absolute; top: -21.5%; left: -21.5%; width: 143%; height: 143%; max-width: none; }
+.brand-name small { display: block; color: var(--ink-muted); font-weight: 550; font-size: .75rem; margin-top: .2rem; }
+@media (max-width: 575.98px) {
+  .app-brand { margin-right: .5rem; font-size: 1rem; }
+}
 
 .app-navbar .nav-link {
   display: flex;
@@ -270,10 +275,10 @@ p { margin-bottom: 0; }
   font-weight: 700;
   color: var(--ink);
 }
-.dropdown-item:hover { background: var(--paper); color: var(--ink); }
+.dropdown-item:hover { background: var(--ub-blue-soft); color: var(--ink); }
 .dropdown-divider { border-color: var(--line); margin: 0.25rem 0; }
 
-@media (max-width: 991.98px) {
+@media (max-width: 1199.98px) {
   .app-navbar .navbar-collapse { padding: 0.5rem 0 1rem; }
   .app-navbar .nav-link.active { box-shadow: inset 3px 0 0 var(--ink); padding-left: 0.875rem; }
   .app-navbar .dropdown-menu { box-shadow: none; border-width: 1px; }
@@ -302,19 +307,19 @@ p { margin-bottom: 0; }
 .btn-sm { --bs-btn-padding-x: 0.875rem; --bs-btn-font-size: 0.9375rem; }
 .btn-lg { --bs-btn-padding-x: 1.5rem; --bs-btn-padding-y: 0.75rem; --bs-btn-font-size: 1.0625rem; min-height: 52px; }
 
-/* Utama: Sinyal */
+/* Tindakan utama menggunakan biru UB. */
 .btn-primary,
 .btn-accent,
 .btn-success {
   --bs-btn-color: #fff;
-  --bs-btn-bg: var(--signal-ink);
-  --bs-btn-border-color: var(--signal-ink);
+  --bs-btn-bg: var(--ub-blue);
+  --bs-btn-border-color: var(--ub-blue);
   --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: #085E52;
-  --bs-btn-hover-border-color: #085E52;
+  --bs-btn-hover-bg: var(--ub-blue-dark);
+  --bs-btn-hover-border-color: var(--ub-blue-dark);
   --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: #064A41;
-  --bs-btn-active-border-color: #064A41;
+  --bs-btn-active-bg: var(--ub-blue-dark);
+  --bs-btn-active-border-color: var(--ub-blue-dark);
   --bs-btn-disabled-color: var(--ink-muted);
   --bs-btn-disabled-bg: #D5D3E0;
   --bs-btn-disabled-border-color: #D5D3E0;
@@ -337,13 +342,13 @@ p { margin-bottom: 0; }
   --bs-btn-disabled-border-color: #D5D3E0;
 }
 
-/* Garis tinta */
+/* Tombol sekunder */
 .btn-outline-primary,
 .btn-outline-secondary,
 .btn-outline-light {
   --bs-btn-color: var(--ink);
   --bs-btn-bg: transparent;
-  --bs-btn-border-color: var(--ink);
+  --bs-btn-border-color: #BCCBE1;
   --bs-btn-hover-color: var(--ink);
   --bs-btn-hover-bg: rgba(28, 27, 46, 0.07);
   --bs-btn-hover-border-color: var(--ink);
@@ -597,15 +602,16 @@ p { margin-bottom: 0; }
 /* ===================================================================== */
 .board {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr));
-  grid-auto-flow: dense;
-  gap: 2rem 1.75rem;
-  align-items: start;
-  padding: 0.75rem 0.5rem 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
 }
-@media (min-width: 768px) {
-  .board .note--lg { grid-column: span 2; }
+@media (min-width: 576px) {
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@media (min-width: 992px) {
+  .board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.board > .empty { grid-column: 1 / -1; }
 
 .note {
   --note-bg: var(--note-white);
@@ -614,11 +620,10 @@ p { margin-bottom: 0; }
   color: var(--ink);
   border-radius: 3px;
   padding: 1.5rem 1.25rem 1.25rem;
-  rotate: calc(var(--tilt, 0deg) * var(--tilt-k));
   box-shadow: 0 1px 0 rgba(28, 27, 46, 0.06), 3px 4px 0 rgba(28, 27, 46, 0.12);
 }
 .note--yellow { --note-bg: var(--note-yellow); }
-.note--mint { --note-bg: var(--note-mint); }
+.note--blue { --note-bg: var(--note-blue); }
 
 .note-head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.875rem; }
 .note-author { font-weight: 700; line-height: 1.25; }
@@ -704,14 +709,12 @@ a.idcard:hover span { text-decoration: underline; text-decoration-thickness: 1.5
     opacity: 0;
     translate: 0 -32px;
     scale: 1.06;
-    rotate: calc(var(--tilt, 0deg) * var(--tilt-k) + 7deg);
   }
   45% { opacity: 1; }
   100% {
     opacity: 1;
     translate: 0 0;
     scale: 1;
-    rotate: calc(var(--tilt, 0deg) * var(--tilt-k));
   }
 }
 .is-pinning .note {
@@ -721,8 +724,10 @@ a.idcard:hover span { text-decoration: underline; text-decoration-thickness: 1.5
 
 /* Pesan kosong ditulis di catatan kosong */
 .empty {
-  --tilt: -1.2deg;
   max-width: 30rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: none;
 }
 .empty .note-text { font-family: var(--font-display); font-size: var(--fs-md); font-weight: 600; margin-bottom: 0.5rem; }
 .empty p { color: var(--ink-muted); }
@@ -1093,16 +1098,108 @@ a.row-item:hover { background: rgba(28, 27, 46, 0.04); color: var(--ink); }
   font-weight: 700;
 }
 
-/* Bottom sheet filter (mobile) memakai offcanvas Bootstrap */
-@media (max-width: 991.98px) {
-  .offcanvas-bottom { height: auto; max-height: 88vh; border-radius: 16px 16px 0 0; border-top: 1.5px solid var(--ink) !important; }
+/* Kontrol pencarian kampanye dan profil */
+.category-strip { display: flex; flex-wrap: wrap; gap: .42rem; }
+.category-filter {
+  display: inline-flex;
+  align-items: center;
+  min-height: 37px;
+  padding: .3rem .72rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-muted);
+  background: #fff;
+  cursor: pointer;
+  font-size: var(--fs-xs);
+  font-weight: 650;
 }
-.offcanvas-header .offcanvas-title { font-family: var(--font-display); font-weight: 760; font-stretch: 82%; font-size: var(--fs-lg); }
-/* Di desktop offcanvas-lg menjadi panel statis; Bootstrap memaksa latarnya transparan,
-   jadi tampilan panel diletakkan di .offcanvas-body. */
+.category-filter:hover { color: var(--ub-blue); background: var(--ub-blue-soft); }
+.btn-check:checked + .category-filter {
+  color: #fff;
+  background: var(--ub-blue);
+  border-color: var(--ub-blue);
+}
+.btn-check:focus-visible + .category-filter { outline: 3px solid var(--ub-blue); outline-offset: 2px; }
+.board-filters, .partner-filter-grid { display: grid; gap: .55rem; align-items: end; }
+.board-filters { grid-template-columns: minmax(0, 1fr); }
+.board-filters .btn-link { justify-self: start; padding-inline: .25rem; }
+.keyword-field { min-width: 0; position: relative; }
+.keyword-field .form-control { padding-inline-start: 2.5rem; }
+.keyword-icon { position: absolute; top: 50%; left: .8rem; translate: 0 -50%; color: var(--ink-muted); pointer-events: none; }
+.keyword-icon .icon { display: block; width: 1.1rem; height: 1.1rem; }
+.partner-filter-grid > div, .board-filters > * { min-width: 0; }
+.partner-filters { padding: clamp(1rem, 3vw, 1.5rem); }
+.partner-filter-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 576px) {
+  .board-filters, .partner-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .board-filters .keyword-field { grid-column: 1 / -1; }
+}
 @media (min-width: 992px) {
-  .filter-panel { position: sticky; top: 1rem; }
-  .filter-box { background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: 1.25rem; }
+  .board-filters { grid-template-columns: minmax(13rem, 1fr) minmax(10rem, .45fr) minmax(8.1rem, .32fr) minmax(7.25rem, .29fr) auto; }
+  .board-filters .keyword-field { grid-column: auto; }
+  .partner-filter-grid { grid-template-columns: minmax(12rem, 1.5fr) minmax(9rem, .72fr) minmax(10rem, 1fr) minmax(8.5rem, .65fr); }
+}
+.search-profile { border-width: 1px; gap: .65rem; padding: 1.05rem; }
+.search-profile .idcard-head, .search-profile .idcard-facts, .search-profile .idcard-bio { margin-bottom: 0; }
+.search-profile .idcard-head { flex-wrap: wrap; gap: .55rem; }
+.search-profile .idcard-head .campaign-status { margin-left: auto; }
+.search-profile .tag { background: var(--ub-blue-soft); border-radius: 5px; }
+.search-profile .idcard-facts dd { overflow-wrap: anywhere; }
+.search-profile .idcard-facts dt { flex-shrink: 0; }
+.search-profile-footer { display: flex; justify-content: flex-end; border-top: 1px solid var(--line); padding-top: .65rem; }
+.idcard--lg .stamp { rotate: none; }
+
+/* Papan, pratinjau, dan detail memakai kartu kampanye yang sama. */
+.campaign-card {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  min-width: 0;
+  padding: 1.05rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.campaign-card--detail { padding: clamp(1rem, 4vw, 1.85rem); }
+.campaign-card-head, .campaign-category, .campaign-card-footer { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.campaign-card-head, .campaign-card-footer { justify-content: space-between; }
+.campaign-category { font-size: var(--fs-xs); font-weight: 700; }
+.campaign-category-icon { display: inline-grid; place-items: center; flex: none; width: 35px; height: 35px; border-radius: 8px; color: var(--ub-blue); background: var(--ub-blue-soft); }
+.category-trophy { background: #FAEECF; color: #6E4B0F; box-shadow: inset 0 0 0 1px #c99a263d; }
+.category-book { background: #E8F4EC; color: #21654E; }
+.category-mic { background: #E7F2F6; color: #236078; }
+.category-list { background: #FFF0E4; color: #824824; }
+.category-chat { background: #EFECFA; color: #58409B; }
+.campaign-status { display: inline-block; padding: .22rem .52rem; border-radius: 999px; background: #EEF1F6; color: #485976; font-size: .78rem; font-weight: 700; line-height: 1.35; }
+.campaign-status--active { background: #E4F3EB; color: #245C47; }
+.campaign-status--matched { background: var(--ub-blue-soft); color: var(--ub-blue); }
+.campaign-card-title { margin: 0; font-size: 1.125rem; font-weight: 740; letter-spacing: -.018em; }
+.campaign-card--detail .campaign-card-title { font-size: clamp(1.5rem, 4vw, 2.1rem); }
+.campaign-description { margin: 0; color: var(--ink-muted); white-space: pre-wrap; font-size: var(--fs-sm); }
+.campaign-card--detail .campaign-description { font-size: 1rem; }
+.campaign-skills { display: flex; gap: .33rem; flex-wrap: wrap; padding: 0; margin: 0; list-style: none; }
+.campaign-skills li { padding: .15rem .42rem; background: #F0F4F9; color: #3F526E; border-radius: 5px; font-size: .82rem; font-weight: 650; }
+.campaign-facts { display: grid; gap: .38rem; margin: auto 0 0; }
+.campaign-facts > div { display: grid; grid-template-columns: minmax(6.6rem, max-content) minmax(0, 1fr); gap: .35rem; align-items: baseline; }
+.campaign-facts dt { display: inline-flex; gap: .3rem; align-items: center; color: var(--ink-muted); font-size: .82rem; font-weight: 600; }
+.campaign-facts dt .icon { width: 1rem; height: 1rem; flex: none; }
+.campaign-facts dd { margin: 0; font-size: .875rem; }
+.campaign-card-footer { border-top: 1px solid var(--line); padding-top: .65rem; }
+.campaign-owner { min-width: 0; font-size: .875rem; }
+.campaign-owner small { display: block; color: var(--ink-muted); font-size: .8rem; }
+.campaign-card-footer .btn, .search-profile-footer .btn { min-height: 38px; --bs-btn-border-width: 1px; }
+
+.campaign-editor { max-width: 870px; }
+.campaign-editor .panel { padding: clamp(1rem, 4vw, 1.9rem); }
+.campaign-fields { display: grid; gap: .9rem; grid-template-columns: minmax(0, 1fr); }
+.campaign-fields > div { min-width: 0; }
+.campaign-schedule { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .65rem; }
+.campaign-schedule > div { min-width: 0; }
+.campaign-field-full { grid-column: 1 / -1; }
+.campaign-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .55rem; margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+@media (min-width: 576px) {
+  .campaign-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .app-footer { color: var(--ink-muted); font-size: var(--fs-sm); border-top: 1.5px solid var(--line); }
