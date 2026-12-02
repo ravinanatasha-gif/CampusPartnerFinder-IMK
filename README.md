@@ -1,6 +1,6 @@
 # Campus Partner Finder
 
-Prototipe website untuk tugas **Interaksi Manusia dan Komputer (IMK)** di FILKOM Universitas Brawijaya. Mahasiswa dapat memasang kampanye atau mencari partner untuk kegiatan seperti lomba, proyek, belajar bersama, dan wawancara.
+Prototipe website untuk tugas **Interaksi Manusia dan Komputer (IMK)** di Fakultas Ilmu KomputerUniversitas Brawijaya. Mahasiswa dapat memasang kampanye atau mencari partner untuk kegiatan seperti lomba, proyek, belajar bersama, dan wawancara.
 
 ## Cara menjalankan
 
